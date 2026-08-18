@@ -1,0 +1,6720 @@
+{
+  "config": {
+    "audit_queries": 48,
+    "k": [
+      1,
+      3,
+      5,
+      10,
+      20
+    ],
+    "pressure_hard_atom_strata": {
+      "1": 50,
+      "2": 50,
+      "4": 50,
+      "8": 50
+    },
+    "pressure_queries": 200,
+    "products": 10000,
+    "seed": 20260817,
+    "total_queries": 248
+  },
+  "deterministic_sha256": "4D8414A2A8D8277B88D8A9F3897E43BE2AEFF2F84EA8EC6BA1C8EF94A06F06E1",
+  "environment": {
+    "implementation": "CPython",
+    "platform": "Windows-10-10.0.26200-SP0",
+    "python": "3.11.15"
+  },
+  "hashes": {
+    "products_sha256": "528C154D248F570394AD058F8CF8FC0E9858C9DB0FEC61A7CB87CA36AE5A468F",
+    "queries_sha256": "9496E2CAE7E8317B1F94090D6236AC6F063083EBF7F44377FB668343801494D5",
+    "truth_sha256": "5A64CE748BC17032A271BE33D0B7E79622AAC727165E907971562AAD8B11F087"
+  },
+  "plugin_comparison": {
+    "reason": "Dify plugin requires SDK/storage/service integration; this offline acceptance run is root src/tcpr only.",
+    "status": "OUT_OF_SCOPE"
+  },
+  "query_definitions": [
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EQ",
+          "value": 6999
+        }
+      ],
+      "id": "audit-01-eq",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NEQ",
+          "value": "integrated"
+        }
+      ],
+      "id": "audit-02-neq",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070"
+          ]
+        }
+      ],
+      "id": "audit-03-in",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "NOT_IN",
+          "value": [
+            "dell"
+          ]
+        }
+      ],
+      "id": "audit-04-not-in",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "RANGE",
+          "value": 6000,
+          "value2": 8000
+        }
+      ],
+      "id": "audit-05-range",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 32768
+        }
+      ],
+      "id": "audit-06-ge",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 1024
+        }
+      ],
+      "id": "audit-07-le",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "audit-08-exists",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "features",
+          "op": "CONTAINS",
+          "value": "thunderbolt"
+        }
+      ],
+      "id": "audit-09-contains",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "features",
+          "op": "SUPERSET",
+          "value": [
+            "thunderbolt",
+            "fingerprint"
+          ]
+        }
+      ],
+      "id": "audit-10-superset",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "ram_mb",
+              "op": "GE",
+              "value": 32768
+            },
+            {
+              "attr": "storage_gb",
+              "op": "GE",
+              "value": 512
+            }
+          ],
+          "op": "AND"
+        }
+      ],
+      "id": "audit-11-nested-and",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "gpu",
+              "op": "EQ",
+              "value": "rtx4060"
+            },
+            {
+              "attr": "gpu",
+              "op": "EQ",
+              "value": "rtx4070"
+            }
+          ],
+          "op": "OR"
+        }
+      ],
+      "id": "audit-12-or",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "gpu",
+              "op": "EQ",
+              "value": "integrated"
+            }
+          ],
+          "op": "NOT"
+        }
+      ],
+      "id": "audit-13-not",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "gpu",
+              "op": "EQ",
+              "value": "rtx4060"
+            }
+          ],
+          "op": "NOT"
+        }
+      ],
+      "id": "audit-14-not-missing-aware",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "attr": "brand",
+                  "op": "EQ",
+                  "value": "lenovo"
+                },
+                {
+                  "attr": "gpu",
+                  "op": "EQ",
+                  "value": "rtx4060"
+                }
+              ],
+              "op": "AND"
+            },
+            {
+              "children": [
+                {
+                  "attr": "brand",
+                  "op": "EQ",
+                  "value": "dell"
+                },
+                {
+                  "attr": "gpu",
+                  "op": "EQ",
+                  "value": "rtx4070"
+                }
+              ],
+              "op": "AND"
+            }
+          ],
+          "op": "OR"
+        }
+      ],
+      "id": "audit-15-nested-boolean",
+      "soft": []
+    },
+    {
+      "family": "boundary",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EQ",
+          "value": 8000
+        }
+      ],
+      "id": "audit-16-equality-boundary",
+      "soft": []
+    },
+    {
+      "family": "boundary",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "audit-17-ge-boundary",
+      "soft": []
+    },
+    {
+      "family": "boundary",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "LE",
+          "value": 12000
+        }
+      ],
+      "id": "audit-18-le-boundary",
+      "soft": []
+    },
+    {
+      "family": "boundary",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 1024
+        }
+      ],
+      "id": "audit-19-range-storage",
+      "soft": []
+    },
+    {
+      "family": "missing",
+      "hard": [
+        {
+          "attr": "features",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "audit-20-exists-features",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "features",
+          "op": "CONTAINS",
+          "value": "fingerprint"
+        }
+      ],
+      "id": "audit-21-contains-fingerprint",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "features",
+          "op": "SUPERSET",
+          "value": [
+            "thunderbolt"
+          ]
+        }
+      ],
+      "id": "audit-22-superset-single",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "EQ",
+          "value": "black"
+        }
+      ],
+      "id": "audit-23-eq-color",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "white"
+        }
+      ],
+      "id": "audit-24-neq-color",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "audit-25-in-brand",
+      "soft": []
+    },
+    {
+      "family": "atomic",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "integrated"
+          ]
+        }
+      ],
+      "id": "audit-26-not-in-gpu",
+      "soft": []
+    },
+    {
+      "family": "missing",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "gpu",
+              "op": "EXISTS"
+            }
+          ],
+          "op": "NOT"
+        }
+      ],
+      "id": "audit-27-not-exists",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "gpu",
+              "op": "EQ",
+              "value": "integrated"
+            },
+            {
+              "children": [
+                {
+                  "attr": "gpu",
+                  "op": "EQ",
+                  "value": "rtx4070"
+                }
+              ],
+              "op": "NOT"
+            }
+          ],
+          "op": "OR"
+        }
+      ],
+      "id": "audit-28-or-with-not",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "gpu",
+              "op": "NOT_IN",
+              "value": [
+                "unknown"
+              ]
+            },
+            {
+              "attr": "gpu",
+              "op": "EXISTS"
+            }
+          ],
+          "op": "AND"
+        }
+      ],
+      "id": "audit-29-and-with-not-in",
+      "soft": []
+    },
+    {
+      "family": "empty",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "EQ",
+          "value": "rtx5090"
+        }
+      ],
+      "id": "audit-30-no-match-eq",
+      "soft": []
+    },
+    {
+      "family": "empty",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "RANGE",
+          "value": 20000,
+          "value2": 30000
+        }
+      ],
+      "id": "audit-31-no-match-range",
+      "soft": []
+    },
+    {
+      "family": "empty",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "price_cny",
+              "op": "GE",
+              "value": 100000
+            },
+            {
+              "attr": "price_cny",
+              "op": "LE",
+              "value": 100001
+            }
+          ],
+          "op": "AND"
+        }
+      ],
+      "id": "audit-32-no-match-and",
+      "soft": []
+    },
+    {
+      "family": "unsat",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 65536
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 16384
+        }
+      ],
+      "id": "audit-33-unsat-ram",
+      "soft": []
+    },
+    {
+      "family": "unsat",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 2048
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 512
+        }
+      ],
+      "id": "audit-34-unsat-storage",
+      "soft": []
+    },
+    {
+      "family": "soft-only",
+      "hard": [],
+      "id": "audit-35-pure-soft-price",
+      "soft": [
+        {
+          "constraint": {
+            "attr": "price_cny",
+            "op": "LE",
+            "value": 8000
+          },
+          "weight": 1.0
+        }
+      ]
+    },
+    {
+      "family": "soft-only",
+      "hard": [],
+      "id": "audit-36-pure-soft-color",
+      "soft": [
+        {
+          "constraint": {
+            "attr": "color",
+            "op": "EQ",
+            "value": "black"
+          },
+          "weight": 2.0
+        }
+      ]
+    },
+    {
+      "family": "soft-mixed",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 32768
+        }
+      ],
+      "id": "audit-37-mixed-soft-price",
+      "soft": [
+        {
+          "constraint": {
+            "attr": "price_cny",
+            "op": "LE",
+            "value": 8000
+          },
+          "weight": 1.0
+        }
+      ]
+    },
+    {
+      "family": "soft-mixed",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070"
+          ]
+        }
+      ],
+      "id": "audit-38-mixed-soft-feature",
+      "soft": [
+        {
+          "constraint": {
+            "attr": "features",
+            "op": "CONTAINS",
+            "value": "thunderbolt"
+          },
+          "weight": 1.0
+        }
+      ]
+    },
+    {
+      "family": "soft-only",
+      "hard": [],
+      "id": "audit-39-soft-sparse",
+      "soft": [
+        {
+          "constraint": {
+            "attr": "color",
+            "op": "EQ",
+            "value": "black"
+          },
+          "weight": 1.0
+        }
+      ]
+    },
+    {
+      "family": "missing",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "audit-40-hard-sparse",
+      "soft": []
+    },
+    {
+      "family": "missing",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "NOT_IN",
+          "value": [
+            "dell"
+          ]
+        }
+      ],
+      "id": "audit-41-not-in-brand-missing",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "color",
+              "op": "EQ",
+              "value": "black"
+            },
+            {
+              "attr": "color",
+              "op": "EQ",
+              "value": "white"
+            }
+          ],
+          "op": "OR"
+        }
+      ],
+      "id": "audit-42-or-color",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "children": [
+                {
+                  "attr": "gpu",
+                  "op": "EQ",
+                  "value": "rtx4060"
+                },
+                {
+                  "attr": "brand",
+                  "op": "EQ",
+                  "value": "lenovo"
+                }
+              ],
+              "op": "AND"
+            }
+          ],
+          "op": "NOT"
+        }
+      ],
+      "id": "audit-43-not-pair",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "gpu",
+              "op": "EXISTS"
+            },
+            {
+              "children": [
+                {
+                  "attr": "gpu",
+                  "op": "EQ",
+                  "value": "integrated"
+                }
+              ],
+              "op": "NOT"
+            }
+          ],
+          "op": "AND"
+        }
+      ],
+      "id": "audit-44-and-not-integrated",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "features",
+              "op": "CONTAINS",
+              "value": "thunderbolt"
+            },
+            {
+              "attr": "features",
+              "op": "SUPERSET",
+              "value": [
+                "thunderbolt",
+                "fingerprint"
+              ]
+            }
+          ],
+          "op": "OR"
+        }
+      ],
+      "id": "audit-45-feature-boolean",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "price_cny",
+              "op": "RANGE",
+              "value": 4000,
+              "value2": 8000
+            },
+            {
+              "attr": "gpu",
+              "op": "IN",
+              "value": [
+                "rtx4060",
+                "rtx4070"
+              ]
+            }
+          ],
+          "op": "AND"
+        }
+      ],
+      "id": "audit-46-and-range-in",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "brand",
+              "op": "NOT_IN",
+              "value": [
+                "dell"
+              ]
+            },
+            {
+              "attr": "ram_mb",
+              "op": "GE",
+              "value": 32768
+            }
+          ],
+          "op": "AND"
+        }
+      ],
+      "id": "audit-47-and-not-in",
+      "soft": []
+    },
+    {
+      "family": "nested",
+      "hard": [
+        {
+          "children": [
+            {
+              "attr": "features",
+              "op": "EXISTS"
+            },
+            {
+              "attr": "gpu",
+              "op": "EXISTS"
+            }
+          ],
+          "op": "OR"
+        }
+      ],
+      "id": "audit-48-or-exists",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        }
+      ],
+      "id": "pressure-01-000",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-01-001",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-01-002",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-01-003",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        }
+      ],
+      "id": "pressure-01-004",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-01-005",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-01-006",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-01-007",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        }
+      ],
+      "id": "pressure-01-008",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-01-009",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-01-010",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-01-011",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-01-012",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-01-013",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-01-014",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-01-015",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-01-016",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-01-017",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-01-018",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-01-019",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-01-020",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-01-021",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-01-022",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-01-023",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-01-024",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        }
+      ],
+      "id": "pressure-01-025",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        }
+      ],
+      "id": "pressure-01-026",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-01-027",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-01-028",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-01-029",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-01-030",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-01-031",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-01-032",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-01-033",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-01-034",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-01-035",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-01-036",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-01-037",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        }
+      ],
+      "id": "pressure-01-038",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-01-039",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-01-040",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-01-041",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        }
+      ],
+      "id": "pressure-01-042",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-01-043",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-01-044",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-01-045",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        }
+      ],
+      "id": "pressure-01-046",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        }
+      ],
+      "id": "pressure-01-047",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-01-048",
+      "soft": []
+    },
+    {
+      "family": "pressure-1",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-01-049",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-02-000",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-02-001",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-02-002",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        }
+      ],
+      "id": "pressure-02-003",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-02-004",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        }
+      ],
+      "id": "pressure-02-005",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-02-006",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-02-007",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-02-008",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-02-009",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        }
+      ],
+      "id": "pressure-02-010",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-02-011",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-02-012",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-02-013",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        }
+      ],
+      "id": "pressure-02-014",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-02-015",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-02-016",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        }
+      ],
+      "id": "pressure-02-017",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-02-018",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-02-019",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        }
+      ],
+      "id": "pressure-02-020",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-02-021",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-02-022",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-02-023",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-02-024",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-02-025",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-02-026",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-02-027",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-02-028",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-02-029",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-02-030",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        }
+      ],
+      "id": "pressure-02-031",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-02-032",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-02-033",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-02-034",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-02-035",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-02-036",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-02-037",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-02-038",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-02-039",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        }
+      ],
+      "id": "pressure-02-040",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-02-041",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-02-042",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-02-043",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-02-044",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-02-045",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-02-046",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-02-047",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-02-048",
+      "soft": []
+    },
+    {
+      "family": "pressure-2",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-02-049",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-04-000",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-04-001",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-04-002",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        }
+      ],
+      "id": "pressure-04-003",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        }
+      ],
+      "id": "pressure-04-004",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        }
+      ],
+      "id": "pressure-04-005",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-04-006",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-04-007",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-04-008",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-04-009",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-04-010",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-04-011",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-04-012",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-04-013",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-04-014",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        }
+      ],
+      "id": "pressure-04-015",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-04-016",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-04-017",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        }
+      ],
+      "id": "pressure-04-018",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        }
+      ],
+      "id": "pressure-04-019",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-04-020",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-04-021",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-04-022",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-04-023",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-04-024",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-04-025",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-04-026",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-04-027",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-04-028",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        }
+      ],
+      "id": "pressure-04-029",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-04-030",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-04-031",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-04-032",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-04-033",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        }
+      ],
+      "id": "pressure-04-034",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-04-035",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-04-036",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-04-037",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        }
+      ],
+      "id": "pressure-04-038",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-04-039",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-04-040",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        }
+      ],
+      "id": "pressure-04-041",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-04-042",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-04-043",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-04-044",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        }
+      ],
+      "id": "pressure-04-045",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-04-046",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-04-047",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-04-048",
+      "soft": []
+    },
+    {
+      "family": "pressure-4",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-04-049",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-08-000",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-08-001",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-08-002",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-08-003",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-08-004",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-08-005",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-08-006",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-08-007",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-08-008",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        }
+      ],
+      "id": "pressure-08-009",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-08-010",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-08-011",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        }
+      ],
+      "id": "pressure-08-012",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-08-013",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-08-014",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-08-015",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-08-016",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-08-017",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-08-018",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-08-019",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-08-020",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        }
+      ],
+      "id": "pressure-08-021",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-08-022",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-08-023",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        }
+      ],
+      "id": "pressure-08-024",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-08-025",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-08-026",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-08-027",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        }
+      ],
+      "id": "pressure-08-028",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-08-029",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-08-030",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-08-031",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-08-032",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-08-033",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        }
+      ],
+      "id": "pressure-08-034",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-08-035",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        }
+      ],
+      "id": "pressure-08-036",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-08-037",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        }
+      ],
+      "id": "pressure-08-038",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-08-039",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-08-040",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        }
+      ],
+      "id": "pressure-08-041",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        }
+      ],
+      "id": "pressure-08-042",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-08-043",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        }
+      ],
+      "id": "pressure-08-044",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-08-045",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        }
+      ],
+      "id": "pressure-08-046",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        },
+        {
+          "attr": "storage_gb",
+          "op": "GE",
+          "value": 512
+        },
+        {
+          "attr": "storage_gb",
+          "op": "LE",
+          "value": 2048
+        },
+        {
+          "attr": "price_cny",
+          "op": "NEQ",
+          "value": 0
+        },
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        }
+      ],
+      "id": "pressure-08-047",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        },
+        {
+          "attr": "ram_mb",
+          "op": "LE",
+          "value": 131072
+        }
+      ],
+      "id": "pressure-08-048",
+      "soft": []
+    },
+    {
+      "family": "pressure-8",
+      "hard": [
+        {
+          "attr": "gpu",
+          "op": "NOT_IN",
+          "value": [
+            "unknown"
+          ]
+        },
+        {
+          "attr": "price_cny",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "brand",
+          "op": "IN",
+          "value": [
+            "lenovo",
+            "dell"
+          ]
+        },
+        {
+          "attr": "storage_gb",
+          "op": "RANGE",
+          "value": 512,
+          "value2": 4096
+        },
+        {
+          "attr": "gpu",
+          "op": "IN",
+          "value": [
+            "rtx4060",
+            "rtx4070",
+            "integrated"
+          ]
+        },
+        {
+          "attr": "os",
+          "op": "EXISTS"
+        },
+        {
+          "attr": "color",
+          "op": "NEQ",
+          "value": "purple"
+        },
+        {
+          "attr": "ram_mb",
+          "op": "GE",
+          "value": 16384
+        }
+      ],
+      "id": "pressure-08-049",
+      "soft": []
+    }
+  ],
+  "query_result_sha256": "EB305B3A8C43ED1EC61880D627784432B00C94D43A465C52562FFE55C2709344",
+  "rows_file": "retrieval_quality_seed20260817.jsonl",
+  "summary": {
+    "candidate": {
+      "candidate_reduction_mean": 0.13914153225806442,
+      "precision": {
+        "denominator": 2134929,
+        "numerator": 2046123,
+        "value": 0.9584033005313057
+      },
+      "recall": {
+        "denominator": 2046123,
+        "numerator": 2046123,
+        "value": 1.0
+      },
+      "recall_on_nonempty_truth_only": {
+        "denominator": 2046123,
+        "numerator": 2046123,
+        "value": 1.0
+      },
+      "truth_subset_count": 248
+    },
+    "constraint_satisfaction": {
+      "CSP": {
+        "denominator": 2046123,
+        "numerator": 2046123,
+        "value": 1.0
+      },
+      "CVR": {
+        "denominator": 2046123,
+        "numerator": 0,
+        "value": 0.0
+      },
+      "returned_total": 2046123,
+      "returned_valid_hard": 2046123
+    },
+    "empty_result_accuracy": {
+      "denominator": 6,
+      "numerator": 6,
+      "value": 1.0
+    },
+    "final_full_result": {
+      "exact_set_match": {
+        "denominator": 248,
+        "numerator": 248,
+        "value": 1.0
+      },
+      "full_scan_set_match": {
+        "denominator": 248,
+        "numerator": 248,
+        "value": 1.0
+      },
+      "jaccard_set_error_mean": 0.0,
+      "macro_f1_nonempty_truth": 1.0,
+      "macro_precision_nonempty_truth": 1.0,
+      "macro_recall_nonempty_truth": 1.0,
+      "micro_f1": 1.0,
+      "micro_precision": {
+        "denominator": 2046123,
+        "numerator": 2046123,
+        "value": 1.0
+      },
+      "micro_recall": {
+        "denominator": 2046123,
+        "numerator": 2046123,
+        "value": 1.0
+      }
+    },
+    "nonempty_truth_query_count": 242,
+    "query_count": 248,
+    "topk": {
+      "1": {
+        "f1_at_k_mean": 0.00026148013508271186,
+        "precision_at_k": {
+          "denominator": 248,
+          "numerator": 242,
+          "value": 0.9758064516129032
+        },
+        "recall_at_k": {
+          "denominator": 2046123,
+          "numerator": 242,
+          "value": 0.00011827245967129053
+        },
+        "recall_gap": 0.0,
+        "soft_nDCG_mean": 1.0,
+        "theoretical_f1_at_k_mean": 0.00026148013508271186,
+        "theoretical_recall_at_k": {
+          "denominator": 2046123,
+          "numerator": 242,
+          "value": 0.00011827245967129053
+        },
+        "topk_completeness_mean": 1.0,
+        "topk_exact_order": {
+          "denominator": 248,
+          "numerator": 248,
+          "value": 1.0
+        }
+      },
+      "10": {
+        "f1_at_k_mean": 0.0026091756043454214,
+        "precision_at_k": {
+          "denominator": 2480,
+          "numerator": 2420,
+          "value": 0.9758064516129032
+        },
+        "recall_at_k": {
+          "denominator": 2046123,
+          "numerator": 2420,
+          "value": 0.0011827245967129052
+        },
+        "recall_gap": 0.0,
+        "soft_nDCG_mean": 1.0,
+        "theoretical_f1_at_k_mean": 0.0026091756043454214,
+        "theoretical_recall_at_k": {
+          "denominator": 2046123,
+          "numerator": 2420,
+          "value": 0.0011827245967129052
+        },
+        "topk_completeness_mean": 1.0,
+        "topk_exact_order": {
+          "denominator": 248,
+          "numerator": 248,
+          "value": 1.0
+        }
+      },
+      "20": {
+        "f1_at_k_mean": 0.005206025390658464,
+        "precision_at_k": {
+          "denominator": 4960,
+          "numerator": 4840,
+          "value": 0.9758064516129032
+        },
+        "recall_at_k": {
+          "denominator": 2046123,
+          "numerator": 4840,
+          "value": 0.0023654491934258105
+        },
+        "recall_gap": 0.0,
+        "soft_nDCG_mean": 1.0,
+        "theoretical_f1_at_k_mean": 0.005206025390658464,
+        "theoretical_recall_at_k": {
+          "denominator": 2046123,
+          "numerator": 4840,
+          "value": 0.0023654491934258105
+        },
+        "topk_completeness_mean": 1.0,
+        "topk_exact_order": {
+          "denominator": 248,
+          "numerator": 248,
+          "value": 1.0
+        }
+      },
+      "3": {
+        "f1_at_k_mean": 0.0007840633702828808,
+        "precision_at_k": {
+          "denominator": 744,
+          "numerator": 726,
+          "value": 0.9758064516129032
+        },
+        "recall_at_k": {
+          "denominator": 2046123,
+          "numerator": 726,
+          "value": 0.0003548173790138716
+        },
+        "recall_gap": 0.0,
+        "soft_nDCG_mean": 1.0,
+        "theoretical_f1_at_k_mean": 0.0007840633702828808,
+        "theoretical_recall_at_k": {
+          "denominator": 2046123,
+          "numerator": 726,
+          "value": 0.0003548173790138716
+        },
+        "topk_completeness_mean": 1.0,
+        "topk_exact_order": {
+          "denominator": 248,
+          "numerator": 248,
+          "value": 1.0
+        }
+      },
+      "5": {
+        "f1_at_k_mean": 0.0013061457947812674,
+        "precision_at_k": {
+          "denominator": 1240,
+          "numerator": 1210,
+          "value": 0.9758064516129032
+        },
+        "recall_at_k": {
+          "denominator": 2046123,
+          "numerator": 1210,
+          "value": 0.0005913622983564526
+        },
+        "recall_gap": 0.0,
+        "soft_nDCG_mean": 1.0,
+        "theoretical_f1_at_k_mean": 0.0013061457947812674,
+        "theoretical_recall_at_k": {
+          "denominator": 2046123,
+          "numerator": 1210,
+          "value": 0.0005913622983564526
+        },
+        "topk_completeness_mean": 1.0,
+        "topk_exact_order": {
+          "denominator": 248,
+          "numerator": 248,
+          "value": 1.0
+        }
+      }
+    },
+    "zero_truth_query_count": 6
+  },
+  "timing_ms": {
+    "full_scan_total": 5283.873999964271,
+    "indexed_total": 5259.684399989055
+  }
+}

@@ -1,0 +1,5 @@
+{"id":"laptop-a","name":"轻薄本 A","price":"6999 元","ram":"32 GB","storage":"1 TB","gpu":"集成显卡","brand":"联想","os":"Windows 11","features":["指纹"]}
+{"id":"laptop-b","name":"游戏本 B","price":"7999 元","ram":"32 GB","storage":"1 TB","gpu":"RTX 4060","brand":"戴尔","os":"Windows 11","features":["雷电","背光键盘"]}
+{"id":"laptop-c","name":"游戏本 C","price":"8999 元","ram":"64 GB","storage":"1 TB","gpu":"RTX 4070","brand":"联想","os":"Windows 11","features":["背光键盘"]}
+{"id":"laptop-d","name":"入门本 D","price":"4999 元","ram":"16 GB","storage":"512 GB","gpu":"集成显卡","brand":"戴尔","os":"Linux"}
+{"id":"laptop-e","name":"缺失显卡 E","price":"7499 元","ram":"32 GB","storage":"512 GB","brand":"联想","os":"Windows 11"}
