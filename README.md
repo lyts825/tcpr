@@ -1,20 +1,32 @@
 # TCPR：类型化约束保持检索
 
 这是一个 Python 3.11、标准库优先的 TCPR 核心库，使用三个能力完成完整流程：
-`build_index(file) -> index_id`、`build_database(file, index_id) -> database_id`、
+`build_index(index_json) -> index_id`、`build_database(file, index_id) -> database_id`、
 `search(query_json, index_id, database_id) -> JSON dict`。索引与数据库均以版本化
 快照写入，全部成功后才原子切换活动指针；失败不会破坏已激活快照。
 
-属性是动态推导的，支持 CSV/XLSX/JSON/JSONL。主键可通过文件包装器的
-`primary_key` 配置，也可从 `id`、`product_id`、`product_code`、`sku`、`编号`、
-`产品编号` 推导；主键必须非空且唯一。索引描述保留每个属性的类型、去重值和类型化
-缺失标记，数据库保证每条记录的字段集合与索引一致。缺失值不是业务字符串，而是在
+逻辑索引完全由用户填写，不读取数据文件来推导字段。`index_json` 至少包含主键和每个
+属性的类型；数值属性可填写允许的单位及换算倍数。主键必须是 `string` 类型。示例：
+
+```python
+index_definition = {
+    "primary_key": "id",
+    "attributes": {
+        "id": {"kind": "string"},
+        "color": {"kind": "enum"},
+        "price": {"kind": "numeric", "units": {"": 1, "元": 1}},
+    },
+}
+```
+
+`build_database` 才读取 CSV/XLSX/JSON/JSONL，严格按上述定义规范化数据、补齐类型化缺失
+值、校验字段集合和唯一主键，并生成持久化 postings/ranges。缺失值不是业务字符串，而是在
 Hard 约束中按 `UNKNOWN` 处理。
 
 ```python
 from tcpr import build_index, build_database, search
 
-index_id = build_index("products.jsonl")
+index_id = build_index(index_definition)
 database_id = build_database("products.jsonl", index_id)
 result = search('{"hard":[{"attr":"color","op":"EQ","value":"black"}]}',
                 index_id, database_id)
@@ -26,7 +38,10 @@ result = search('{"hard":[{"attr":"color","op":"EQ","value":"black"}]}',
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -e ".[test]"
 $env:PYTHONPATH = (Resolve-Path .\src).Path
-py -3.11 -m tcpr.cli --state-dir .\.tcpr-state build-index .\examples\products.jsonl
+@'
+{"primary_key":"id","attributes":{"id":{"kind":"string"},"color":{"kind":"enum"},"price":{"kind":"numeric","units":{"":1,"元":1}}}}
+'@ | Set-Content .\index.json -Encoding utf8
+py -3.11 -m tcpr.cli --state-dir .\.tcpr-state build-index .\index.json
 py -3.11 -m tcpr.cli --state-dir .\.tcpr-state build-database .\examples\products.jsonl <index-id>
 py -3.11 -m tcpr.cli --state-dir .\.tcpr-state search .\query.json <index-id> <database-id>
 py -3.11 -m pytest -q -p no:cacheprovider
@@ -40,7 +55,7 @@ python -B benchmarks\retrieval_quality.py --products 10000 --queries 200 --seed 
 [`docs/TCPR_召回准确率评测报告.md`](docs/TCPR_召回准确率评测报告.md)。机器可读结果位于 `docs/evaluation/`；重复运行时除 `timing_ms` 和终端 `latency_ms` 外应完全一致。
 
 查询 JSON 支持 Hard/Soft、`EQ/NEQ/IN/NOT_IN/RANGE/GE/LE/EXISTS/CONTAINS/SUPERSET`
-以及 `AND/OR/NOT`，值会按索引推导的类型归一化。Soft 约束只影响稳定排序，Hard
+以及 `AND/OR/NOT`，值会按用户手工定义的类型归一化。Soft 约束只影响稳定排序，Hard
 约束必须为 `TRUE`；缺失值按 Kleene 三值逻辑处理。
 
 ## 保证与边界
@@ -55,7 +70,7 @@ python -B benchmarks\retrieval_quality.py --products 10000 --queries 200 --seed 
 
 ## 目录
 
-- `src/tcpr/core_api.py`：共享三操作核心、文件解析、动态 Schema、快照与检索
+- `src/tcpr/core_api.py`：共享三操作核心、手工 Schema、文件解析、快照与检索
 - `src/tcpr/api.py`：三操作公共 API
 - `src/tcpr/model.py`、`index.py`、`engine.py`：内部类型、索引与验证实现
 - `examples/products.jsonl`：端到端样例

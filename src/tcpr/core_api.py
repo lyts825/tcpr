@@ -1,8 +1,10 @@
 """Shared file-backed TCPR core.
 
-Adapters provide only a byte-oriented key/value backend; file parsing,
-dynamic schema inference, indexing, query semantics, and snapshot activation
-live here as one implementation.
+The root package and the Dify plugin both call this module. Adapters only
+provide a byte-oriented key/value backend and translate tool messages. The
+user-authored logical index definition, data-file normalization, physical
+index generation, query semantics, and snapshot activation live here as one
+implementation.
 """
 
 from __future__ import annotations
@@ -514,11 +516,199 @@ def _infer_fields(records: list[dict[str, Any]], primary_key: str) -> tuple[dict
 def _schema_from_payload(payload: dict[str, Any]) -> Schema:
     fields = []
     for name, item in payload.get("attributes", {}).items():
-        fields.append(FieldSpec(name, item["kind"], aliases=(name,),
-                                unit_multipliers=item.get("units", {})))
+        fields.append(FieldSpec(
+            name,
+            item["kind"],
+            aliases=tuple(item.get("aliases", ())),
+            value_aliases=item.get("value_aliases", {}),
+            unit_multipliers=item.get("units", {}),
+            enum_order=tuple(item.get("enum_order", ())),
+        ))
     if not fields:
         raise CoreError("CORRUPT_RESOURCE", "index has no attributes")
     return Schema(fields)
+
+
+_INDEX_KINDS = frozenset({"string", "text", "numeric", "boolean", "enum", "ordered_enum", "multi"})
+_INDEX_SPEC_KEYS = frozenset({"kind", "units", "aliases", "value_aliases", "enum_order"})
+
+
+def _load_index_definition(index_json: Any) -> dict[str, Any]:
+    """Parse and canonicalize the user-authored logical index definition.
+
+    This function deliberately accepts JSON text as JSON only.  In particular,
+    a string is never treated as a path and this function never reads a data
+    file or database configuration.
+    """
+
+    if isinstance(index_json, str):
+        try:
+            document = json.loads(index_json)
+        except json.JSONDecodeError as exc:
+            raise CoreError("INVALID_INPUT", "index_json must be valid JSON") from exc
+    elif isinstance(index_json, Mapping):
+        document = dict(index_json)
+    else:
+        raise CoreError("INVALID_INPUT", "index_json must be a JSON object or string")
+    if not isinstance(document, dict):
+        raise CoreError("INVALID_INPUT", "index_json must be a JSON object")
+    if set(document) != {"primary_key", "attributes"}:
+        raise CoreError("INVALID_INPUT", "index_json must contain only primary_key and attributes")
+
+    raw_primary = document.get("primary_key")
+    if not isinstance(raw_primary, str) or not raw_primary.strip():
+        raise CoreError("INVALID_INPUT", "primary_key must be a non-empty string")
+    raw_attributes = document.get("attributes")
+    if not isinstance(raw_attributes, Mapping) or not raw_attributes:
+        raise CoreError("INVALID_INPUT", "attributes must be a non-empty object")
+
+    attributes: dict[str, dict[str, Any]] = {}
+    names_by_lower: dict[str, str] = {}
+    for raw_name, raw_spec in raw_attributes.items():
+        if not isinstance(raw_name, str) or not raw_name.strip():
+            raise CoreError("INVALID_INPUT", "attribute names must be non-empty strings")
+        name = raw_name.strip()
+        name_key = name.lower()
+        if name_key in names_by_lower:
+            raise CoreError("INVALID_INPUT", f"duplicate attribute name: {name}")
+        names_by_lower[name_key] = name
+        if not isinstance(raw_spec, Mapping):
+            raise CoreError("INVALID_INPUT", f"attribute {name} must be an object")
+        if set(raw_spec) - _INDEX_SPEC_KEYS:
+            raise CoreError("INVALID_INPUT", f"attribute {name} has unknown settings")
+        kind = raw_spec.get("kind")
+        if not isinstance(kind, str) or kind.strip().lower() not in _INDEX_KINDS:
+            raise CoreError("INVALID_INPUT", f"attribute {name} has an unsupported kind")
+        kind = kind.strip().lower()
+        normalized: dict[str, Any] = {"kind": kind}
+
+        if "units" in raw_spec:
+            raw_units = raw_spec["units"]
+            if kind != "numeric" or not isinstance(raw_units, Mapping) or not raw_units:
+                raise CoreError("INVALID_INPUT", f"attribute {name} has invalid units")
+            units: dict[str, int | float] = {}
+            for raw_unit, raw_multiplier in raw_units.items():
+                if not isinstance(raw_unit, str) or raw_unit.strip() not in _UNITS:
+                    raise CoreError("INVALID_INPUT", f"attribute {name} has an unsupported unit")
+                unit = raw_unit.strip()
+                if isinstance(raw_multiplier, bool) or not isinstance(raw_multiplier, (int, float)):
+                    raise CoreError("INVALID_INPUT", f"attribute {name} has an invalid unit multiplier")
+                if not math.isfinite(float(raw_multiplier)) or float(raw_multiplier) <= 0:
+                    raise CoreError("INVALID_INPUT", f"attribute {name} has an invalid unit multiplier")
+                units[unit] = int(raw_multiplier) if float(raw_multiplier).is_integer() else float(raw_multiplier)
+                if unit.isascii() and unit:
+                    units.setdefault(unit.lower(), units[unit])
+                    units.setdefault(unit.upper(), units[unit])
+            normalized["units"] = units
+        elif kind == "numeric":
+            normalized["units"] = {"": 1}
+        elif "units" in raw_spec:
+            raise CoreError("INVALID_INPUT", f"attribute {name} cannot define units")
+
+        if "aliases" in raw_spec:
+            aliases = raw_spec["aliases"]
+            if not isinstance(aliases, (list, tuple)) or any(not isinstance(item, str) or not item.strip() for item in aliases):
+                raise CoreError("INVALID_INPUT", f"attribute {name} has invalid aliases")
+            normalized["aliases"] = list(dict.fromkeys(item.strip() for item in aliases))
+        if "value_aliases" in raw_spec:
+            value_aliases = raw_spec["value_aliases"]
+            if not isinstance(value_aliases, Mapping):
+                raise CoreError("INVALID_INPUT", f"attribute {name} has invalid value_aliases")
+            normalized["value_aliases"] = dict(value_aliases)
+        if "enum_order" in raw_spec:
+            enum_order = raw_spec["enum_order"]
+            if kind != "ordered_enum" or not isinstance(enum_order, (list, tuple)) or not enum_order:
+                raise CoreError("INVALID_INPUT", f"attribute {name} has invalid enum_order")
+            if len(set(json.dumps(item, ensure_ascii=False, sort_keys=True) for item in enum_order)) != len(enum_order):
+                raise CoreError("INVALID_INPUT", f"attribute {name} has duplicate enum values")
+            normalized["enum_order"] = list(enum_order)
+        elif kind == "ordered_enum":
+            raise CoreError("INVALID_INPUT", f"attribute {name} requires enum_order")
+        attributes[name] = normalized
+
+    primary_key = names_by_lower.get(raw_primary.strip().lower())
+    if primary_key is None:
+        raise CoreError("INVALID_INPUT", "primary_key must name an attribute")
+    if attributes[primary_key]["kind"] != "string":
+        raise CoreError("INVALID_INPUT", "primary_key attribute must have kind string")
+    return {"primary_key": primary_key, "attributes": attributes}
+
+
+def _definition_digest(definition: Mapping[str, Any]) -> str:
+    raw = json.dumps(definition, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(raw.encode("utf-8")).hexdigest()
+
+
+def _definition_from_payload(payload: Mapping[str, Any]) -> dict[str, Any]:
+    try:
+        definition = _load_index_definition({
+            "primary_key": payload["primary_key"],
+            "attributes": payload["attributes"],
+        })
+    except (KeyError, TypeError) as exc:
+        raise CoreError("CORRUPT_RESOURCE", "stored index definition is invalid") from exc
+    expected = payload.get("definition_digest")
+    if not isinstance(expected, str) or expected != _definition_digest(definition):
+        raise CoreError("CORRUPT_RESOURCE", "stored index definition digest is invalid")
+    return definition
+
+
+def _normalize_database_records(
+    records: list[dict[str, Any]], definition: Mapping[str, Any]
+) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """Normalize records against the declared schema and return attrs/raw rows."""
+
+    attribute_names = list(definition["attributes"])
+    by_lower = {name.lower(): name for name in attribute_names}
+    data_names: dict[str, str] = {}
+    for record in records:
+        for name in record:
+            canonical = by_lower.get(name.lower())
+            if canonical is None:
+                raise CoreError("INDEX_INPUT_MISMATCH", f"database contains undeclared attribute: {name}")
+            data_names[name.lower()] = canonical
+    if set(data_names.values()) != set(attribute_names):
+        raise CoreError("INDEX_INPUT_MISMATCH", "database attributes do not match the index")
+
+    schema = _schema_from_payload({"attributes": definition["attributes"]})
+    normalized_rows: list[dict[str, Any]] = []
+    raw_rows: list[dict[str, Any]] = []
+    for record in records:
+        row: dict[str, Any] = {}
+        raw_row: dict[str, Any] = {}
+        record_by_lower = {name.lower(): value for name, value in record.items()}
+        for name in attribute_names:
+            spec = schema.field(name)
+            if name.lower() not in record_by_lower or record_by_lower[name.lower()] is None:
+                row[name] = MissingValue(spec.kind)
+                raw_row[name] = None
+                continue
+            value = record_by_lower[name.lower()]
+            try:
+                canonical = spec.canonical_value(value)
+                if spec.kind == "numeric" and (isinstance(canonical, bool) or not math.isfinite(float(canonical))):
+                    raise SchemaError(f"{name}: invalid number")
+            except (SchemaError, TypeError, ValueError) as exc:
+                raise CoreError("INVALID_INPUT", f"cannot normalize attribute {name}") from exc
+            row[name] = canonical
+            raw_row[name] = _jsonable(value)
+        normalized_rows.append(row)
+        raw_rows.append(raw_row)
+
+    primary_key = str(definition["primary_key"])
+    identifiers: list[str] = []
+    for row in normalized_rows:
+        value = row[primary_key]
+        if isinstance(value, MissingValue):
+            raise CoreError("DUPLICATE_OR_INVALID_PRIMARY_KEY", "primary key values cannot be empty")
+        identifier = str(value).strip()
+        if not identifier:
+            raise CoreError("DUPLICATE_OR_INVALID_PRIMARY_KEY", "primary key values cannot be empty")
+        row[primary_key] = identifier
+        identifiers.append(identifier)
+    if len(identifiers) != len(set(identifiers)):
+        raise CoreError("DUPLICATE_PRIMARY_KEY", "primary key values must be unique")
+    return normalized_rows, raw_rows
 
 
 def _jsonable(value: Any) -> Any:
@@ -582,32 +772,20 @@ class CoreService:
         self.backend = backend or InMemoryKV()
         self.store = SnapshotStore(self.backend)
 
-    def _prepare(self, file: Any) -> tuple[str, str, dict[str, FieldSpec], list[dict[str, Any]], str]:
-        records, fmt, explicit_primary = _read_file(file)
-        primary = _resolve_primary_key(records, explicit_primary)
-        fields, normalized = _infer_fields(records, primary)
-        ids = [str(row[primary]).strip() for row in records]
-        if any(not item for item in ids):
-            raise CoreError("DUPLICATE_OR_INVALID_PRIMARY_KEY", "primary key values cannot be empty")
-        if len(ids) != len(set(ids)):
-            raise CoreError("DUPLICATE_PRIMARY_KEY", "primary key values must be unique")
-        # Primary key is always normalized as a string, including numeric CSV IDs.
-        for row, identifier in zip(normalized, ids):
-            row[primary] = identifier
-        return primary, fmt, fields, normalized, _digest(primary, normalized)
+    def build_index(self, index_json: Any) -> str:
+        """Persist only the user-authored logical index definition.
 
-    def build_index(self, file: Any) -> str:
-        primary, fmt, fields, records, digest = self._prepare(file)
-        products = [SparseProduct(str(row[primary]), row, row) for row in records]
-        index = InMemoryIndex(products)
+        No data file is read here.  Physical postings and range entries are
+        produced later by ``build_database`` from the declared definition.
+        """
+
+        definition = _load_index_definition(index_json)
         payload = {
             "schema_version": "tcpr-dynamic-v1",
-            "primary_key": primary,
-            "source_format": fmt,
-            "record_count": len(records),
-            "dataset_digest": digest,
-            "attributes": _descriptor(fields, records),
-            **index.to_payload(),
+            "primary_key": definition["primary_key"],
+            "attributes": definition["attributes"],
+            "definition_digest": _definition_digest(definition),
+            "record_count": 0,
         }
         return self.store.write("index", payload)
 
@@ -615,21 +793,24 @@ class CoreService:
         if not isinstance(index_id, str) or not index_id.strip():
             raise CoreError("INVALID_INPUT", "index_id is required")
         index = self.store.load("index", index_id)
-        primary, fmt, fields, records, digest = self._prepare(file)
-        if digest != index.get("dataset_digest") or primary != index.get("primary_key"):
-            raise CoreError("INDEX_INPUT_MISMATCH", "database input does not match the indexed file")
-        attrs = index.get("attributes", {})
-        if set(attrs) != set(fields):
-            raise CoreError("INDEX_INPUT_MISMATCH", "database attributes do not match the index")
+        definition = _definition_from_payload(index)
+        records, fmt, _ = _read_file(file)
+        normalized, raw_rows = _normalize_database_records(records, definition)
+        primary = definition["primary_key"]
+        products = [SparseProduct(row[primary], row, raw)
+                    for row, raw in zip(normalized, raw_rows)]
+        physical_index = InMemoryIndex(products)
         payload = {
             "schema_version": "tcpr-dynamic-v1",
             "index_id": index_id,
+            "index_definition_digest": index["definition_digest"],
             "primary_key": primary,
             "source_format": fmt,
-            "record_count": len(records),
-            "dataset_digest": digest,
-            "attributes": attrs,
-            "records": [{"id": str(row[primary]), "attrs": row, "raw": row} for row in records],
+            "record_count": len(normalized),
+            "attributes": definition["attributes"],
+            "records": [{"id": product.product_id, "attrs": product.attrs, "raw": product.raw}
+                        for product in products],
+            **physical_index.to_payload(),
         }
         return self.store.write("database", payload)
 
@@ -679,14 +860,19 @@ class CoreService:
             database_payload = self.store.load("database", database_id)
             if database_payload.get("index_id") != index_id:
                 raise CoreError("RESOURCE_MISMATCH", "database was not built from index_id")
-            if database_payload.get("dataset_digest") != index_payload.get("dataset_digest"):
+            definition = _definition_from_payload(index_payload)
+            if database_payload.get("index_definition_digest") != index_payload.get("definition_digest"):
                 raise CoreError("RESOURCE_MISMATCH", "index and database snapshots differ")
-            schema = _schema_from_payload(index_payload)
+            if database_payload.get("attributes") != definition["attributes"]:
+                raise CoreError("RESOURCE_MISMATCH", "database schema differs from index")
+            if not isinstance(database_payload.get("postings"), dict) or not isinstance(database_payload.get("ranges"), dict):
+                raise CoreError("CORRUPT_RESOURCE", "database has no persisted physical index")
+            schema = _schema_from_payload({"attributes": definition["attributes"]})
             hard, soft = self._parse_query(query_json, schema)
-            fields = index_payload["attributes"]
+            fields = definition["attributes"]
             products = [SparseProduct(item["id"], _decode_attrs(item["attrs"], fields), item.get("raw", {}))
                         for item in database_payload.get("records", [])]
-            persisted_index = InMemoryIndex.from_payload(products, index_payload)
+            persisted_index = InMemoryIndex.from_payload(products, database_payload)
             result = Retriever(products, schema, index=persisted_index).search(hard, soft)
             hits = [
                 {
@@ -735,8 +921,8 @@ _DEFAULT_BACKEND = InMemoryKV()
 _DEFAULT_SERVICE = CoreService(_DEFAULT_BACKEND)
 
 
-def build_index(file: Any) -> str:
-    return _DEFAULT_SERVICE.build_index(file)
+def build_index(index_json: Any) -> str:
+    return _DEFAULT_SERVICE.build_index(index_json)
 
 
 def build_database(file: Any, index_id: str) -> str:

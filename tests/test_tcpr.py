@@ -6,7 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from tcpr.engine import Retriever
-from tcpr.model import AND, OR, NOT, Constraint, ConstraintKind, Hard, Soft, TriValue
+from tcpr.index import InMemoryIndex
+from tcpr.model import AND, OR, NOT, Constraint, ConstraintKind, Hard, Soft, SparseProduct, TriValue
 from tcpr.normalizer import normalize_product
 from tcpr.optimizer import UnsatisfiableQuery, optimize
 from tcpr.parser import QueryError, parse_ast, parse_text
@@ -113,6 +114,19 @@ class TCPRTests(unittest.TestCase):
         with self.assertRaises(UnsatisfiableQuery):
             optimize(AND(Constraint.atom("ram_mb", ConstraintKind.GE, 32768),
                           Constraint.atom("ram_mb", ConstraintKind.LE, 16384)), self.schema)
+        with self.assertRaises(UnsatisfiableQuery):
+            optimize(AND(Constraint.atom("gpu", ConstraintKind.EQ, "rtx4060"),
+                         Constraint.atom("gpu", ConstraintKind.IN, frozenset({"rtx4070"}))), self.schema)
+
+    def test_optimizer_intersects_exact_domains(self):
+        optimized = optimize(AND(
+            Constraint.atom("gpu", ConstraintKind.IN, frozenset({"rtx4060", "rtx4070"})),
+            Constraint.atom("gpu", ConstraintKind.IN, frozenset({"rtx4060", "integrated"})),
+            Constraint.atom("gpu", ConstraintKind.NEQ, "integrated"),
+        ), self.schema)
+        self.assertEqual(len(optimized.atoms), 1)
+        self.assertIs(optimized.atoms[0].kind, ConstraintKind.EQ)
+        self.assertEqual(optimized.atoms[0].value, "rtx4060")
 
     def test_index_matches_full_scan_and_projection(self):
         hard = [Hard(Constraint.atom("ram_mb", ConstraintKind.GE, 32768)),
@@ -132,6 +146,33 @@ class TCPRTests(unittest.TestCase):
         result = self.retriever.search(hard, soft)
         self.assertEqual({x.product.product_id for x in result.hits}, {"a", "b", "missing"})
         self.assertEqual(result.hits[0].product.product_id, "a")
+
+    def test_negative_candidates_exclude_missing_rows(self):
+        neq = self.retriever.search([
+            Hard(Constraint.atom("gpu", ConstraintKind.NEQ, "rtx4060"))
+        ])
+        negated = self.retriever.search([
+            Hard(NOT(Constraint.atom("gpu", ConstraintKind.EQ, "rtx4060")))
+        ])
+        self.assertEqual(neq.plan["candidate_count"], 1)
+        self.assertEqual(negated.plan["candidate_count"], 1)
+        self.assertEqual([hit.product.product_id for hit in neq.hits], ["b"])
+        self.assertEqual([hit.product.product_id for hit in negated.hits], ["b"])
+
+    def test_empty_collection_presence_survives_index_round_trip(self):
+        products = [
+            SparseProduct("empty", {"features": frozenset()}),
+            SparseProduct("filled", {"features": frozenset({"thunderbolt"})}),
+            SparseProduct("missing", {}),
+        ]
+        index = InMemoryIndex(products)
+        hydrated = InMemoryIndex.from_payload(products, index.to_payload())
+        retriever = Retriever(products, self.schema, hydrated)
+        result = retriever.search([
+            Hard(Constraint.atom("features", ConstraintKind.EXISTS))
+        ])
+        self.assertEqual(result.plan["candidate_count"], 2)
+        self.assertEqual({hit.product.product_id for hit in result.hits}, {"empty", "filled"})
 
     def test_unsat_plan(self):
         result = self.retriever.search([Hard(Constraint.atom("ram_mb", ConstraintKind.GE, 32768)),

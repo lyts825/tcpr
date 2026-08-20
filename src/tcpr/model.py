@@ -40,8 +40,11 @@ class TriValue(Enum):
         return TriValue.FALSE
 
     def negate(self) -> "TriValue":
-        return {TriValue.TRUE: TriValue.FALSE, TriValue.FALSE: TriValue.TRUE,
-                TriValue.UNKNOWN: TriValue.UNKNOWN}[self]
+        if self is TriValue.TRUE:
+            return TriValue.FALSE
+        if self is TriValue.FALSE:
+            return TriValue.TRUE
+        return TriValue.UNKNOWN
 
 
 TruthValue = TriValue
@@ -77,15 +80,21 @@ class Constraint:
     def evaluate(self, product: "SparseProduct") -> TriValue:
         if self.kind is None:
             if self.attr == "AND":
-                result = TriValue.TRUE
+                unknown = False
                 for child in self.children:
-                    result = result & child.evaluate(product)
-                return result
+                    value = child.evaluate(product)
+                    if value is TriValue.FALSE:
+                        return TriValue.FALSE
+                    unknown = unknown or value is TriValue.UNKNOWN
+                return TriValue.UNKNOWN if unknown else TriValue.TRUE
             if self.attr == "OR":
-                result = TriValue.FALSE
+                unknown = False
                 for child in self.children:
-                    result = result | child.evaluate(product)
-                return result
+                    value = child.evaluate(product)
+                    if value is TriValue.TRUE:
+                        return TriValue.TRUE
+                    unknown = unknown or value is TriValue.UNKNOWN
+                return TriValue.UNKNOWN if unknown else TriValue.FALSE
             if self.attr == "NOT":
                 return self.children[0].evaluate(product).negate()
             raise ValueError("invalid compound constraint")

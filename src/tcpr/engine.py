@@ -40,11 +40,18 @@ class Retriever:
             return SearchResult((), {"status": "UNSAT", "reason": str(exc), "candidate_count": 0})
         candidates, operations = self.index.candidates(optimized.constraint)
         hits: list[SearchHit] = []
-        rejected: dict[str, int] = {}
-        for row in sorted(candidates):
+        rejection_keys = tuple(
+            item.constraint.label or item.constraint.attr or "constraint" for item in hard
+        )
+        rejected = dict.fromkeys(rejection_keys, 0)
+        # Hits receive their stable product-id ordering below, so sorting row
+        # ids here would be duplicate O(C log C) work.
+        for row in candidates:
             product = self.products[row]
-            values = [validate(product, item.constraint) for item in hard]
-            if all(value is TriValue.TRUE for value in values):
+            # The optimized conjunction is logically equivalent but may have
+            # many fewer atoms (merged ranges, IN sets and exclusions).  Only
+            # rejected rows need the original constraints for diagnostics.
+            if validate(product, optimized.constraint) is TriValue.TRUE:
                 score = 0.0
                 reasons: list[str] = []
                 for item in soft:
@@ -54,14 +61,15 @@ class Retriever:
                         reasons.append(item.constraint.label or item.constraint.to_dict().__str__())
                 hits.append(SearchHit(product, score, tuple(reasons)))
             else:
-                for item, value in zip(hard, values):
+                for item, key in zip(hard, rejection_keys):
+                    value = validate(product, item.constraint)
                     if value is not TriValue.TRUE:
-                        key = item.constraint.label or item.constraint.attr or "constraint"
-                        rejected[key] = rejected.get(key, 0) + 1
+                        rejected[key] += 1
         hits.sort(key=lambda hit: (-hit.soft_score, hit.product.product_id))
         return SearchResult(tuple(hits), {
             "status": "OK", "candidate_count": len(candidates), "verified_count": len(hits),
-            "index_operations": operations, "rejected": rejected,
+            "index_operations": operations,
+            "rejected": {key: count for key, count in rejected.items() if count},
             "hard_constraints": [x.constraint.to_dict() for x in hard],
             "soft_constraints": [x.constraint.to_dict() for x in soft],
         })
